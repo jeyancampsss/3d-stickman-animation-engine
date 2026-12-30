@@ -23,6 +23,7 @@ const replace = (text, before, after) => {
 async function buildRuntime(code, source) {
   const src = path.join(code,'src','engine');
   const rigPath = path.join(src,'chars_full','rig.tsx');
+  const partsPath = path.join(src,'chars_full','charparts.ts');
   const lookPath = path.join(src,'look','look.ts');
   const lock = JSON.parse(fs.readFileSync(path.join(code,'package-lock.json'),'utf8'));
   if (lock.packages['node_modules/three'].version !== '0.187.0' ||
@@ -58,6 +59,12 @@ async function buildRuntime(code, source) {
             text=replace(text,'<group position={[0, SK.HC * hk, 0]}>','<group name="head" position={[0, SK.HC * hk, 0]}>');
             text=replace(text,'const p = computePose(c, f, view, dir, cam);',
               'const p = computePose(c, f, view, dir, cam); overridePose?.(p, {view, dir, yaw, S});');
+          }
+          if (args.path===partsPath) {
+            text=replace(text,'g.beginPath(); P(); g.fillStyle = FACE; g.fill();',
+              'g.beginPath(); P(); g.fillStyle = L.faceColor ?? FACE; g.fill();');
+            text=replace(text,'fillInk(g, FACE, 0.009);',
+              'fillInk(g, L.faceColor ?? FACE, 0.009);');
           }
           if (args.path===lookPath) {
             text=replace(text,"import {getInputProps} from 'remotion';",'const getInputProps=()=>({});');

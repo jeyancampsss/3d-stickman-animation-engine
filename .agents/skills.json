@@ -1,5 +1,9 @@
+
 {
   "entries": [
+    {
+      "path": ".agents/skills"
+    },
     {
       "path": ".claude/skills"
     }

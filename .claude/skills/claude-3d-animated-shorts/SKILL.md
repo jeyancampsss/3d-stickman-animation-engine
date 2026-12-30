@@ -30,6 +30,20 @@ Use `engine/production/new-episode.cjs <episode-name>` at the start of a new pro
 - Tie effects to a physical contact or a story reveal. Place the effect at its source and let motion, light, debris or particles follow the action and decay. Use effects to clarify a beat and reserve the strongest accent for the payoff.
 - In the animatic, scrutinize the first few seconds and each stretch that repeats the same framing, action or camera move. Shorten or reblock stretches that convey no new information. Check edits again at phone size with sound.
 
+## Reference-Inspired Visual Direction
+
+The uploaded benchmark is a vertical 360×640, 30-fps animated short with a deliberate mix of close character coverage and richly layered 3D settings. Its recognizable visual language is:
+
+- **Characters:** large round warm-beige faces; clear dark brows, eyes, mouths and heavy facial contours; thin black stick-like arms and legs; simple clothing with distinctive hair, hats, glasses or small accessories. Set optional `look.faceColor` for a warm complexion; omitting it preserves legacy near-white faces. Keep each cast member's silhouette, face palette and outfit consistent through every angle and lighting change.
+- **Performance:** readable held poses punctuated by small continuous motion; clear pointing, reaching, looking, carrying and reacting; gestures have anticipation, contact and settle. Keep eye-lines, hand-to-prop contact and foot placement legible.
+- **Worlds:** stylized but spatially complete low-poly outdoor locations with broad tree canopies, textured dirt, scattered stones and grass, village structures, furniture and small story props. Indoor shots use real walls, shelving and practical set dressing rather than a flat background.
+- **Light and atmosphere:** warm sun and defined ground/contact shadows in daytime; intentionally dark blue-green night ambience with visible local fire/lantern illumination; visible layered flame and rising smoke. Protect face readability without lifting the whole night scene.
+- **Camera/editing:** vertical wide establishing views that explain geography, medium shots for interactions, close-ups for facial reactions and prop inserts for story clues. Move continuously when geography and action are continuous; cut on a motivated action or reaction when location or attention changes.
+
+Use those traits as a **style benchmark, not source content**. Keep stories, character identities, dialogue, signage, and props original. Do not copy reference frames or use them as production textures. The existing Styx face, hair, hat, clothing, expression and act configuration is the character system; preserve its API and use one stable character design across shots. The reusable `filipino-village-day`, `filipino-village-sunset` and `filipino-village-night` presets provide deterministic textured earth, instanced grass/stones, broad tropical foliage, village dressing, fire and smoke. Add external assets only through the licensed episode asset workflow.
+
+For each new scene, block a **foreground / action midground / distant background** composition. Keep clutter and foliage clear of faces, props and camera lanes. Use acting targets on actual object/ground locations; attach held objects through hand anchors rather than visually faking contact. Use deterministic frame-based motion for foliage, fire, smoke and characters so seeking to any frame reproduces the same result.
+
 ## 1. Story
 1. Open on a visible action or surprising result. Make the subject and stakes clear in roughly the first three seconds.
 2. Give only the context needed to follow the cause and effect. Show the decisive action, hold long enough for the reaction to register, and land the payoff.
@@ -96,6 +110,8 @@ On Windows, follow the project README's PowerShell render command. Use `engine/r
 
 ## 6. QA checklist
 - [ ] Check stills at each key beat and immediately around important cuts. Include a full-body view when contact or scale matters.
+- [ ] Compare the preview against the visual benchmark at phone size: round face and facial ink readability, thin limb silhouette, stable character design, grounded props, textured environment layers, and motivated day/night lighting.
+- [ ] Inspect fire, smoke, moving foliage and shadows at more than one frame; confirm they are deterministic and do not obscure the performance.
 - [ ] Play across every edit, then step through roughly a quarter second on either side. Check for repeated frames, stopped poses, abrupt speed changes, wrong screen direction, and effects that pop in or vanish. Scan the encoded export for freezes as well as checking the movement by eye.
 - [ ] Watch the rough cut muted for story clarity. If it has audio, listen for sync, level and clean edits. Verify that focus, lighting, motion and framing hold through transitions and the ending or loop.
 - [ ] Heads are the same size and the outline is visible at the farthest shot.

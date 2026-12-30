@@ -12,6 +12,7 @@ export function withCardTree(cache, build) {
 export function node(type, props, ...children) {
   if (type === fragment) return children;
   if (typeof type === 'function') return type(props || {});
+  props = props || {};
   if (type !== 'mesh' && type !== 'group') throw new Error('Unexpected Styx node: ' + type);
   const { cache } = active;
   let object;

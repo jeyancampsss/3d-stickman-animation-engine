@@ -90,6 +90,27 @@ For a fresh narration, run the existing `tools/tts.mjs` helper from a directory 
 
 The workspace defaults to `%USERPROFILE%\Stickman Productions`. Set `STICKMAN_PRODUCTIONS_DIR` to change it. Both locations must be outside the Git checkout. The renderer caches JPEGs in `.frame-cache` under that workspace. An interrupted capture resumes at missing frames. Selecting shots rebuilds only those frame ranges in the matching cache. If other ranges are absent, run the regular command afterward to fill them. Changes to the plan, scene, engine sources, assets or capture resolution select a fresh cache. The runner decodes and validates the completed MP4 and writes a JSON report and a shot contact sheet next to it. Keep one GPU capture active per machine. Chrome renders the scene using WebGL and FFmpeg handles encoding and audio.
 
+## Script-to-MP3 narration studio
+
+The optional voiceover editor uses the existing engine package and saves projects under `%USERPROFILE%\Stickman Productions\voiceover-projects` by default. From the repository root, configure `ELEVENLABS_API_KEY` or `GOOGLE_TTS_API_KEY` (or use the user-profile key files described in the root README), then run:
+
+```powershell
+$engine = '.claude/skills/claude-3d-animated-shorts/engine'
+npm.cmd run voiceover:studio --prefix $engine
+```
+
+Open `http://127.0.0.1:5312`. The app imports `.txt`, groups blank-paragraph scenes or `## Scene title` headings, and treats `Speaker: dialogue` as a speaker assignment. Provider voice-list calls occur when a configured provider is selected. Voice previews and MP3 generation are explicit provider requests and can incur charges; saving or opening a project does not synthesize. Cache keys include script text and voice settings, so unchanged sections reuse their MP3. The displayed price is an estimate only.
+
+Generate the complete narration to create an `audio` folder containing `narration.mp3`, plus a `timing.json` file in the external voiceover project folder. Use the MP3 as the narration master with the Styx mixer:
+
+```powershell
+$voiceFolder = Join-Path $env:USERPROFILE 'Stickman Productions\voiceover-projects\<project-id>\audio'
+$voice = Join-Path $voiceFolder 'narration.mp3'
+python "$engine/production/audio.py" $plan $mix --voice $voice --no-music --minimal-sfx
+```
+
+The 30-fps manifest includes scene and dialogue-section timing and provider word timing where available. Google models that do not return usable SSML marks receive scene-only timing; no phoneme-level lip sync is inferred. The editor can also export the audio and timing into an extracted Remotion project, creating backups of touched files. Existing customized Remotion timelines are preserved and need manual timing integration; generated scene IDs still need corresponding authored visual actions. Styx and Remotion exports provide narration/timing data, not automatic story-specific acting or camera authoring.
+
 ## Review rubric
 
 Score each category on a 1–5 internal scale. Give each score a specific observation and, where possible, a timestamp.

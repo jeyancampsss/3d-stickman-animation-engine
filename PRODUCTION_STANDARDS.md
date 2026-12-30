@@ -23,7 +23,18 @@ All episode files, downloaded third-party assets, source narration, caches, and 
 - **HDRI & calibrated directional shadows:** Use `applyHdriEnvironment(renderer, scene, url)` and `configureShadowLight(sun, { mapSize: 2048, extent: 12 })` from `/styx/lighting.mjs`. Calibrate key-to-fill ratios so the illuminated side of every character is clearly brighter than the shadowed side and characters darken dynamically when moving from sunlight into roof, window, or tree shadows.
 - **No artificial washout:** Avoid heavy bloom, crushed shadows, or unwanted vignette unless requested by the brief.
 
-## 3. Expressive Performance, Collision Prevention & Natural Sitting
+## 3. Reference-Inspired Cartoon Characters & 3D Worlds
+
+When a brief asks for the supplied reference's visual direction, use its broad visual language without copying its story, characters, logos, text, or proprietary assets:
+
+- **Character silhouette:** Keep the existing Styx rig and camera-facing performance. Favor a large rounded warm-beige face, expressive dark brows/eyes/mouth, bold readable facial ink, a simple clothing silhouette, and thin black limbs. Set optional `look.faceColor` on `defineStyxCharacter` for a warm complexion; omitting it preserves the legacy near-white face. Preserve face, outfit, hair, hat, and accessory identity from shot to shot; change the configured character design, not the underlying rig.
+- **Acting:** Stage a clear silhouette and readable intention. Lead eye-lines with head turns, use distinct anticipation/contact/follow-through/settle, and anchor feet or hands to the ground and props. Use the existing `act`, `expr`, `gaze`, `hands`, prop anchors, and frame-based schedules; do not introduce wall-clock animation or random per-frame choices.
+- **World detail:** Avoid an empty stage. Use three-dimensional foreground, action midground, and distant background. Give outdoor earth a visible, scale-appropriate material; distribute short grass and stones deterministically; vary canopy size, foliage values, trunks, and branches. Keep the hero and important props unobstructed.
+- **Lighting:** Use warm directional daylight with contact shadows for village exteriors. For night, expose the environment from a dark ambient base and let lanterns/fire motivate warm local light; preserve face readability without washing out the background. Fire, smoke, and foliage motion must be deterministic functions of the requested frame time.
+- **Composition:** Alternate establishing wides, readable medium two-shots, and motivated close-ups. Maintain screen direction and prop/character continuity across camera moves. Keep the key action inside the vertical safe area and verify it at phone size.
+- **Assets:** Use the existing `filipino-village-day`, `filipino-village-sunset`, and `filipino-village-night` environment presets as procedural starting points. Upgrade a scene with licensed models/HDRIs/PBR textures only when they materially improve the shot; track each external asset in the manifest. Procedural geometry is not a substitute for checking material scale, overlap, shadows, and silhouette in renders.
+
+## 4. Expressive Performance, Collision Prevention & Natural Sitting
 
 - **Native Styx proportions:** Set `bigArms: false` for standard stickman characters and clear anachronistic hats (`hat: null`) unless the story requires them. Use `talk: true` strictly synchronized to spoken dialogue intervals, dynamic `gaze` targets, and varied staggered animations for background crowds.
 - **Prop handoffs:** Attach interactive 3D props in the Three.js depth pass via `actor.attachProp('rightHand' | 'leftHand', prop)` (`characters.mjs` keeps left/right anchors distinct across every act, including `proud`).
@@ -32,13 +43,13 @@ All episode files, downloaded third-party assets, source narration, caches, and 
   - Prefer armless chairs (e.g., Poly Haven `SchoolChair_01`) or wide-clearance wheelchairs for seated foreground characters, and orient cameras toward the open front/3-quarter of seats so backrests never slice through characters.
   - Use `actor.state.staging = { floorY, radius, obstacles }` for grounded walking clearance and verify corridor pillars/props never obstruct the camera lane.
 
-## 4. Continuous Cinematic Camera Movement
+## 5. Continuous Cinematic Camera Movement
 
 - Keep the camera dynamically motivated with real 3D dolly, tracking, crane, orbit, OTS, whip-pan, rack-focus, and foreground parallax moves rather than flat 2D zooms.
 - Open on an unmistakable, legible Frame 0 hook in motion. Introduce meaningful visual changes every 1–3 seconds while honoring dramatic dialogue pauses.
 - Calibrate depth-of-field `post.bokeh.uniforms.focus` to actual camera-to-subject distance and keep vertical 9:16 two-shots wide enough that both faces and key props remain fully inside the frame.
 
-## 5. Configurable Audio, Minimal-SFX Mode & Optional Subtitles
+## 6. Configurable Audio, Minimal-SFX Mode & Optional Subtitles
 
 All audio and subtitle layers are configurable per brief — never force music or captions when the brief forbids them:
 - **Narration as timing master:** Align beats, shots, lip-sync, and Foley directly to measured speech segment timestamps from supplied or generated voiceover.
@@ -49,10 +60,11 @@ All audio and subtitle layers are configurable per brief — never force music o
   - `--hard-cut-frame <N>` (or `plan.audio.hardCutFrame`) — guarantees clean digital silence after a dramatic cliffhanger cut.
 - **Captions / subtitles:** Optional. Use `tracks.captions: []` and render zero text overlays when the user requests no subtitles or no end-card text. When captions are requested, keep them phone-safe, outlined, and unobstructed (`fixedBottom: true` supported in `captions.mjs`).
 
-## 6. Preview Visual QA, Cache Hygiene & Final Verification
+## 7. Preview Visual QA, Cache Hygiene & Final Verification
 
 1. Validate `plan.json` (`--validate`) and `assets-manifest.json` (`assets-manifest.cjs`).
 2. Render a preview animatic (`--preview`) and inspect both the generated `.shots.jpg` contact sheet and extracted key frames by eye for lighting, shadows, sitting/prop contact, framing, and Z-fighting.
-3. Fix every visual or audio defect before rendering the full-resolution final MP4 (`1080×1920`, 30 fps by default).
-4. Pass `--prune-cache` on final export (or run `render-production.cjs --prune-cache`) to remove stale `.frame-cache` folders without deleting episode assets.
-5. Verify the final MP4 with `.qa.json` and `ffprobe` before handoff.
+3. Compare the preview against the requested reference at phone size: face proportions and expression readability, stable costume/character identity, grounded contact, foliage/ground detail, motivated light and shadow, camera composition, and action legibility.
+4. Fix every visual or audio defect before rendering the full-resolution final MP4 (`1080×1920`, 30 fps by default).
+5. Pass `--prune-cache` on final export (or run `render-production.cjs --prune-cache`) to remove stale `.frame-cache` folders without deleting episode assets.
+6. Verify the final MP4 with `.qa.json` and `ffprobe` before handoff.

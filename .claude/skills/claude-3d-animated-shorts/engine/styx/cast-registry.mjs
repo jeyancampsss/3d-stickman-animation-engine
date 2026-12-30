@@ -1,4 +1,4 @@
-const fields = new Set('skin hair hairStyle hat hatCol hatBand outfit main second accent pants apron dots lace glasses mustache bigArms scale headK wide shoe'.split(' '));
+const fields = new Set('skin faceColor hair hairStyle hat hatCol hatBand outfit main second accent pants apron dots lace glasses mustache bigArms scale headK wide shoe'.split(' '));
 
 export function registerCharacter(looks, shapes, id, {base, look = {}, shape = {}}) {
   if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error('Invalid Styx character ID: '+id);
@@ -7,7 +7,7 @@ export function registerCharacter(looks, shapes, id, {base, look = {}, shape = {
   for (const [key,value] of Object.entries(look)) {
     if (!fields.has(key) || (
       ['scale','headK','wide'].includes(key) && (!Number.isFinite(value) || value<=0)
-    )) throw new Error('Invalid Styx appearance field: '+key);
+    ) || (key==='faceColor' && typeof value!=='string')) throw new Error('Invalid Styx appearance field: '+key);
   }
   for (const [key,value] of Object.entries(shape)) {
     if (!Object.hasOwn(shapes[base],key) || !Number.isFinite(value) ||

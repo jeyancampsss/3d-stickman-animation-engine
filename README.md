@@ -103,6 +103,31 @@ node $runner "$episode/scene/plan.json" "$episode/renders/final.mp4" --audio "$e
 node $runner --prune-cache --keep-caches 2
 ```
 
+## Script-to-MP3 voiceover studio
+
+The local studio organizes pasted or imported TXT scripts into scenes, assigns dialogue to speakers, previews voices, generates MP3 narration, and exports a 30-fps timing manifest. It supports ElevenLabs and Google Cloud Text-to-Speech; available voices and language support depend on the selected provider/model. Filipino/Tagalog is available with supported ElevenLabs multilingual voices; Google lists the voices available for the selected language.
+
+Install the engine dependencies, configure a provider credential, then launch the local-only editor:
+
+```powershell
+$engine = '.claude/skills/claude-3d-animated-shorts/engine'
+npm.cmd ci --prefix $engine --ignore-scripts
+# Set ELEVENLABS_API_KEY or GOOGLE_TTS_API_KEY in this session, or use a local key file.
+npm.cmd run voiceover:studio --prefix $engine
+```
+
+Open `http://127.0.0.1:5312`. Credentials may instead be stored in `%USERPROFILE%\.config\elevenlabs\key` or `%USERPROFILE%\.config\google-cloud-tts\key`. Keep credentials out of the repository and scripts. Voice-list requests happen when selecting a configured provider; voice previews and narration generation call the provider only when explicitly requested and may consume credits. Merely opening the studio or creating/editing a project does not synthesize audio.
+
+Projects and generated media are stored outside the checkout in `%USERPROFILE%\Stickman Productions\voiceover-projects` by default. Set `STICKMAN_PRODUCTIONS_DIR` to change that location. Blank paragraphs create separate scenes; `## Scene title` headings group paragraphs into a scene, and `Speaker: dialogue` labels a dialogue section. Unchanged sections reuse their cached MP3; text or voice-setting changes invalidate only the affected cache entries. The editor displays an estimate when provider pricing is known, but provider billing is authoritative.
+
+After generating the complete narration, the project has an `audio` folder containing `narration.mp3`, plus `timing.json`. Use the MP3 as the narration master with Styx:
+
+```powershell
+python "$engine/production/audio.py" "$episode/scene/plan.json" "$episode/mix.wav" --voice "$env:USERPROFILE\Stickman Productions\voiceover-projects\<project-id>\audio\narration.mp3"
+```
+
+The manifest reports scene/section timing and word timing only when the selected provider/model returns usable alignment; it does not claim phoneme-level lip sync. For the bundled Remotion project, export from the studio to an extracted project folder outside this checkout. The exporter backs up touched files and wires the audio/timing data, but authored Remotion scene IDs and visual actions still need to match the generated timeline.
+
 ## Make your first short
 
 Give your agent the topic, language, length, aspect ratio, and audio/caption preferences (e.g., narration-only, minimal SFX, no music, no subtitles). Attach any narration so it can time scenes, lip-sync, and Foley directly to your recording. Ask it to follow [PRODUCTION_STANDARDS.md](PRODUCTION_STANDARDS.md) and the [production workflow](.claude/skills/claude-3d-animated-shorts/references/production-workflow.md), review the preview contact sheet and key frames, and export the final MP4.

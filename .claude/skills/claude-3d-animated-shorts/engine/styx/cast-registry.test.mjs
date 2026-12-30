@@ -6,13 +6,15 @@ import {createEpisodeCast} from './episode-cast.cjs';
 test('registers independent appearances and silhouettes without changing the base', () => {
   const looks={kid:{main:'#ff0000',hat:'cap'}};
   const shapes={kid:{w:1,h:1}};
-  assert.equal(registerCharacter(looks,shapes,'pinya-pina',{base:'kid',look:{main:'#ee55aa',hat:null},shape:{w:.97}}),'pinya-pina');
+  assert.equal(registerCharacter(looks,shapes,'pinya-pina',{base:'kid',look:{main:'#ee55aa',hat:null,faceColor:'#eac09b'},shape:{w:.97}}),'pinya-pina');
   assert.deepEqual(looks.kid,{main:'#ff0000',hat:'cap'});
   assert.deepEqual(shapes['pinya-pina'],{w:.97,h:1});
   assert.equal(looks['pinya-pina'].hat,null);
+  assert.equal(looks['pinya-pina'].faceColor,'#eac09b');
   assert.throws(()=>registerCharacter(looks,shapes,'pinya-pina',{base:'kid'}),/already/);
   assert.throws(()=>registerCharacter(looks,shapes,'test',{base:'unknown'}),/Unknown/);
   assert.throws(()=>registerCharacter(looks,shapes,'test',{base:'kid',shape:{w:NaN}}),/Invalid/);
+  assert.throws(()=>registerCharacter(looks,shapes,'test',{base:'kid',look:{faceColor:4}}),/Invalid Styx appearance field: faceColor/);
 });
 
 test('episode defaults are stable and give different stories their own cast', () => {
